@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atbash Cipher</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--text:#1d1d1b;--muted:#6b6a64;--accent:#b4491f;--accent-text:#fff;--border:#ddd9cf;--mono:ui-monospace,Menlo,Consolas,monospace;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161512;--card:#201f1b;--text:#f0ede4;--muted:#9a978c;--accent:#e0794a;--accent-text:#161512;--border:#37352e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161512;--card:#201f1b;--text:#f0ede4;--muted:#9a978c;--accent:#e0794a;--accent-text:#161512;--border:#37352e;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:2rem;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 20px;font-family:system-ui,sans-serif;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+.modes{display:flex;gap:8px;margin-bottom:14px}
+button{font:600 .95rem system-ui,sans-serif;border-radius:8px;padding:9px 16px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer}
+button.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+label{display:block;font:600 .8rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px}
+textarea{width:100%;min-height:110px;resize:vertical;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:1rem var(--mono)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.map{overflow-x:auto}
+.map table{border-collapse:collapse;font:.85rem var(--mono);min-width:max-content}
+.map td{padding:3px 6px;text-align:center}
+.map tr:first-child td{color:var(--muted)}
+.map tr:last-child td{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Atbash Cipher</h1>
+<p class="sub">Each letter swaps with its mirror in the alphabet: A↔Z, B↔Y, C↔X, and so on.</p>
+
+<div class="card">
+<div class="modes">
+<button id="mEnc" class="active">Encrypt</button>
+<button id="mDec">Decrypt</button>
+</div>
+<label for="inp" id="inLabel">Plaintext</label>
+<textarea id="inp" placeholder="Type or paste text here…"></textarea>
+<div style="height:14px"></div>
+<label for="out" id="outLabel">Ciphertext</label>
+<textarea id="out" readonly></textarea>
+<div class="actions">
+<button id="copy">Copy result</button>
+<button id="swap">Use result as input</button>
+<button id="clear">Clear</button>
+</div>
+</div>
+
+<div class="card map">
+<label>Substitution table</label>
+<table id="table"></table>
+</div>
+</main>
+
+<script>
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+// Core transformation: mirror each ASCII letter, keep case and other characters.
+function atbash(text) {
+  return text.replace(/[A-Za-z]/g, ch => {
+    const base = ch <= "Z" ? 65 : 97;
+    return String.fromCharCode(base + 25 - (ch.charCodeAt(0) - base));
+  });
+}
+const encrypt = t => atbash(t);
+const decrypt = t => atbash(t); // Atbash is its own inverse
+
+let mode = "enc";
+const $ = id => document.getElementById(id);
+
+function update() {
+  const fn = mode === "enc" ? encrypt : decrypt;
+  $("out").value = fn($("inp").value);
+}
+function setMode(m) {
+  mode = m;
+  $("mEnc").classList.toggle("active", m === "enc");
+  $("mDec").classList.toggle("active", m === "dec");
+  $("inLabel").textContent = m === "enc" ? "Plaintext" : "Ciphertext";
+  $("outLabel").textContent = m === "enc" ? "Ciphertext" : "Plaintext";
+  update();
+}
+
+$("mEnc").onclick = () => setMode("enc");
+$("mDec").onclick = () => setMode("dec");
+$("inp").addEventListener("input", update);
+$("clear").onclick = () => { $("inp").value = ""; update(); $("inp").focus(); };
+$("swap").onclick = () => {
+  $("inp").value = $("out").value;
+  setMode(mode === "enc" ? "dec" : "enc");
+};
+$("copy").onclick = async () => {
+  const btn = $("copy"), text = $("out").value;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try { $("out").select(); ok = document.execCommand("copy"); } catch (e2) {}
+  }
+  btn.textContent = ok ? "Copied ✓" : "Select and copy manually";
+  setTimeout(() => btn.textContent = "Copy result", 1500);
+};
+
+// Build the mapping table
+const rev = [...A].reverse().join("");
+$("table").innerHTML =
+  "<tr>" + [...A].map(c => `<td>${c}</td>`).join("") + "</tr>" +
+  "<tr>" + [...rev].map(c => `<td>${c}</td>`).join("") + "</tr>";
+
+$("inp").value = "Hello, World!";
+update();
+</script>
+</body>
+</html>

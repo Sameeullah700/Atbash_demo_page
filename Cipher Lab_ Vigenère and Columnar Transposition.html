@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cipher Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efe8d8;--paper2:#e1d8c0;--ink:#17140f;--mute:#756c58;--acc:#d9431e;--acc2:#0f6b68;--on:#fff7ea;
+--serif:Fraunces,Georgia,"Times New Roman",serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#15120e;--paper2:#262016;--ink:#efe6d2;--mute:#9a9079;--acc:#ff7a45;--acc2:#4fc3bd;--on:#15120e;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#15120e;--paper2:#262016;--ink:#efe6d2;--mute:#9a9079;--acc:#ff7a45;--acc2:#4fc3bd;--on:#15120e;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--mono);
+background-image:linear-gradient(color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px);background-size:32px 32px}
+main{max-width:1040px;margin:0 auto;padding:32px 18px 60px}
+.eyebrow{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+h1{font:900 clamp(2.8rem,9vw,5.2rem)/.95 var(--serif);letter-spacing:-.03em;margin:8px 0 26px}
+h1 em{color:var(--acc);font-style:normal}
+.tabs{position:relative;display:flex;gap:32px;border-bottom:2px solid var(--ink);margin-bottom:26px}
+.tabs button{background:none;border:0;padding:8px 0 14px;font:700 clamp(1.1rem,3.2vw,1.6rem) var(--serif);color:var(--mute);cursor:pointer;transition:color .25s}
+.tabs button.on{color:var(--ink)}
+.ul{position:absolute;bottom:-2px;height:6px;background:var(--acc);transition:left .4s cubic-bezier(.5,1.4,.5,1),width .4s}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+@media(max-width:760px){.work{grid-template-columns:1fr}}
+.panel{border:2px solid var(--ink);background:var(--paper);box-shadow:7px 7px 0 var(--ink);padding:18px;animation:rise .5s both}
+.panel.dark{background:var(--ink);color:var(--paper)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+label,.cap{display:block;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;font-weight:700}
+.dark label{color:color-mix(in srgb,var(--paper) 60%,transparent)}
+textarea,input{width:100%;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:12px;font:1rem var(--mono);border-radius:0;transition:box-shadow .15s}
+textarea{min-height:120px;resize:vertical}
+input{font-size:1.15rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+textarea:focus,input:focus{outline:0;box-shadow:4px 4px 0 var(--acc)}
+.keytiles{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px;min-height:50px}
+.keytiles b{display:grid;place-items:center;width:38px;height:48px;background:var(--ink);color:var(--paper);font-size:1.15rem;animation:drop .4s both;position:relative}
+.keytiles small{font-size:.62rem;color:var(--acc);font-weight:700;position:absolute;bottom:3px}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) rotate(-6deg)}}
+.mode{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink)}
+.mode button{border:0;background:none;padding:11px;font:700 .85rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);cursor:pointer;transition:background .25s,color .25s}
+.mode button.on{background:var(--acc);color:var(--on)}
+.err{color:var(--acc);font-size:.8rem;min-height:1.3em;margin-top:8px}
+.out{min-height:190px;font:700 1.35rem/1.5 var(--mono);word-break:break-all;white-space:pre-wrap}
+.out span{display:inline-block;white-space:pre;animation:pop .35s both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.5);color:var(--acc)}}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:2px solid var(--paper);background:none;color:var(--paper);padding:10px 14px;font:700 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:transform .12s,background .2s,color .2s}
+.btn:hover{background:var(--paper);color:var(--ink)}
+.btn:active{transform:translateY(2px)}
+.btn.solid{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.viz{margin-top:34px}
+.vh{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.vh h2{font:900 1.7rem var(--serif);margin:0}
+.vh p{margin:4px 0 0;color:var(--mute);font-size:.8rem;max-width:560px}
+.play{border:2px solid var(--ink);background:none;color:var(--ink);padding:9px 14px;font:700 .78rem var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.play:hover{background:var(--ink);color:var(--paper)}
+.caption{font-weight:700;color:var(--acc);min-height:1.4em;margin:12px 0 6px}
+.scroll{overflow-x:auto;padding:6px 6px 14px}
+.tabula{display:grid;grid-template-columns:repeat(27,22px);width:max-content}
+.tabula>div{width:22px;height:22px;display:grid;place-items:center;font-size:10px;color:var(--mute);transition:background .25s,color .25s,transform .25s}
+.tabula .h{font-weight:700;color:var(--ink)}
+.tabula .h.on{background:var(--ink);color:var(--paper)}
+.tabula .ln{background:var(--paper2);color:var(--ink)}
+.tabula .hit{background:var(--acc);color:var(--on);font-weight:700;transform:scale(1.5);position:relative;z-index:2}
+.strip{display:flex;gap:6px;width:max-content}
+.lab{display:grid;gap:5px;font-size:.62rem;color:var(--mute);text-transform:uppercase;letter-spacing:.1em;align-content:center;padding-right:4px}
+.st{display:grid;gap:5px;border:0;background:none;padding:0;cursor:pointer;font:700 1rem var(--mono);color:var(--ink);animation:pop .4s both}
+.st i{font-style:normal;width:32px;height:32px;display:grid;place-items:center;background:var(--paper2);transition:all .25s}
+.st i:nth-child(2){background:transparent;border:2px solid var(--ink)}
+.st i:nth-child(3){background:var(--ink);color:var(--paper)}
+.st.cur i:nth-child(1){background:var(--acc);color:var(--on)}
+.st.cur i:nth-child(3){background:var(--acc2);color:var(--on)}
+.grid{display:grid;gap:5px;width:max-content}
+.grid>div{width:38px;height:38px;display:grid;place-items:center;font-weight:400;background:var(--paper2);transition:all .3s;animation:pop .4s both}
+.grid .h{background:var(--ink);color:var(--paper);font-weight:700;height:50px;align-content:center;line-height:1.2}
+.grid .h small{font-size:.65rem;color:var(--acc)}
+.grid .cur{background:var(--acc);color:var(--on);font-weight:700;transform:translateY(-3px)}
+.grid .h.cur{background:var(--acc)}.grid .h.cur small{color:var(--on)}
+.ribbon{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+.blk{display:flex;border:2px solid var(--ink);padding:4px 6px;min-height:34px;align-items:center;font-weight:700;opacity:.35;transition:all .3s;gap:1px}
+.blk.done{opacity:1}
+.blk.cur{opacity:1;background:var(--acc);color:var(--on);border-color:var(--acc);transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="eyebrow">A workbench for classical ciphers</div>
+<h1>Cipher <em>Lab</em></h1>
+
+<div class="tabs" id="tabs">
+<button id="tV" class="on">Vigenère</button>
+<button id="tC">Columnar Transposition</button>
+<span class="ul" id="ul"></span>
+</div>
+
+<div class="work">
+<section class="panel">
+<label for="inp">Message</label>
+<textarea id="inp" spellcheck="false">Attack at dawn</textarea>
+<div style="height:16px"></div>
+<label for="key">Keyword</label>
+<input id="key" value="LEMON" autocomplete="off" spellcheck="false">
+<div class="keytiles" id="tiles"></div>
+<div class="mode"><button id="mE" class="on">Encrypt</button><button id="mD">Decrypt</button></div>
+<div class="err" id="err"></div>
+</section>
+
+<section class="panel dark">
+<label>Result</label>
+<div class="out" id="out"></div>
+<div class="btns">
+<button class="btn solid" id="copy">Copy</button>
+<button class="btn" id="swap">Use as input</button>
+</div>
+</section>
+</div>
+
+<section class="viz">
+<div class="vh">
+<div><h2 id="vt"></h2><p id="vp"></p></div>
+<button class="play" id="play">Pause</button>
+</div>
+<div class="caption" id="cap"></div>
+<div class="scroll" id="viz"></div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const clean = k => k.toUpperCase().replace(/[^A-Z]/g, "");
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+let cipher = "v", mode = "e", steps = [], idx = 0, timer = null;
+let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Vigenère ---------- */
+function vigenere(text, key, decrypt) {
+  const k = clean(key); let i = 0;
+  return text.replace(/[A-Za-z]/g, ch => {
+    const base = ch <= "Z" ? 65 : 97;
+    const s = k.charCodeAt(i++ % k.length) - 65;
+    return String.fromCharCode(base + (ch.charCodeAt(0) - base + (decrypt ? 26 - s : s)) % 26);
+  });
+}
+const vEncrypt = (t, k) => vigenere(t, k, false);
+const vDecrypt = (t, k) => vigenere(t, k, true);
+
+/* ---------- Columnar Transposition ---------- */
+function colOrder(key) {
+  return [...key].map((c, i) => [c, i]).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]).map(x => x[1]);
+}
+function cEncrypt(text, key) {
+  const n = key.length;
+  return colOrder(key).map(c => { let s = ""; for (let i = c; i < text.length; i += n) s += text[i]; return s; }).join("");
+}
+function cDecrypt(text, key) {
+  const n = key.length, len = text.length, cols = new Array(n); let pos = 0;
+  for (const c of colOrder(key)) {
+    const l = Math.floor(len / n) + (c < len % n ? 1 : 0);
+    cols[c] = text.slice(pos, pos + l); pos += l;
+  }
+  let out = "";
+  for (let r = 0; r * n < len; r++) for (let c = 0; c < n; c++) if (cols[c][r] !== undefined) out += cols[c][r];
+  return out;
+}
+
+/* ---------- Main flow ---------- */
+function run() {
+  const text = $("inp").value, key = clean($("key").value), dec = mode === "d";
+  $("err").textContent = key ? "" : "Enter a keyword made of letters.";
+  let res = "";
+  if (key) res = cipher === "v" ? (dec ? vDecrypt(text, key) : vEncrypt(text, key)) : (dec ? cDecrypt(text, key) : cEncrypt(text, key));
+  $("out").innerHTML = [...res].map((c, i) => `<span style="animation-delay:${Math.min(i * 7, 250)}ms">${esc(c)}</span>`).join("");
+  const rank = []; colOrder(key).forEach((c, r) => rank[c] = r + 1);
+  $("tiles").innerHTML = [...key].map((c, i) =>
+    `<b style="animation-delay:${i * 50}ms">${c}<small>${cipher === "v" ? c.charCodeAt(0) - 65 : rank[i]}</small></b>`).join("");
+  build(key, dec ? res : text);
+}
+
+function build(key, plain) {
+  const v = $("viz");
+  if (!key) { v.innerHTML = ""; steps = []; $("cap").textContent = ""; return; }
+  if (cipher === "v") {
+    steps = [...plain].filter(c => /[A-Za-z]/.test(c)).slice(0, 30).map((p, i) => {
+      const k = key[i % key.length]; return {p: p.toUpperCase(), k, c: vEncrypt(p, k).toUpperCase()};
+    });
+    let t = `<div class="h"></div>` + [...A].map(c => `<div class="h">${c}</div>`).join("");
+    for (let r = 0; r < 26; r++) { t += `<div class="h">${A[r]}</div>`; for (let c = 0; c < 26; c++) t += `<div>${A[(r + c) % 26]}</div>`; }
+    const strip = `<div class="strip"><div class="lab"><span>msg</span><span>key</span><span>out</span></div>` +
+      steps.map((s, i) => `<button class="st" data-i="${i}" style="animation-delay:${i * 30}ms"><i>${s.p}</i><i>${s.k}</i><i>${s.c}</i></button>`).join("") + `</div>`;
+    v.innerHTML = `<div class="tabula">${t}</div><div style="height:22px"></div>${strip}`;
+  } else {
+    const n = key.length, ord = colOrder(key), rank = []; ord.forEach((c, r) => rank[c] = r + 1);
+    const chars = [...plain.slice(0, 150)]; steps = ord;
+    let g = [...key].map((c, i) => `<div class="h" data-c="${i}">${c}<small>${rank[i]}</small></div>`).join("");
+    chars.forEach((c, i) => g += `<div data-c="${i % n}" style="animation-delay:${Math.min(i * 14 + 150, 900)}ms">${c === " " ? "·" : esc(c)}</div>`);
+    const rib = ord.map((c, k) => { let s = ""; for (let i = c; i < chars.length; i += n) s += chars[i] === " " ? "·" : esc(chars[i]); return `<span class="blk" data-i="${k}">${s}</span>`; }).join("");
+    v.innerHTML = `<div class="grid" style="grid-template-columns:repeat(${n},38px)">${g}</div><div class="ribbon">${rib}</div>`;
+  }
+  idx = Math.min(idx, steps.length - 1); if (idx < 0) idx = 0;
+  paint();
+}
+
+function paint() {
+  const v = $("viz");
+  if (!steps.length) { $("cap").textContent = ""; return; }
+  if (cipher === "v") {
+    const s = steps[idx], K = s.k.charCodeAt(0) - 65, P = s.p.charCodeAt(0) - 65;
+    const kids = v.querySelector(".tabula").children;
+    for (let i = 0; i < kids.length; i++) {
+      const r = Math.floor(i / 27) - 1, c = i % 27 - 1;
+      if (r < 0 && c < 0) continue;
+      let cls = "";
+      if (r >= 0 && c >= 0) cls = r === K && c === P ? "hit" : (r === K || c === P ? "ln" : "");
+      else cls = "h" + ((r === K && c < 0) || (c === P && r < 0) ? " on" : "");
+      kids[i].className = cls;
+    }
+    v.querySelectorAll(".st").forEach((e, i) => e.classList.toggle("cur", i === idx));
+    $("cap").textContent = `Row ${s.k} × column ${s.p} gives ${s.c}`;
+  } else {
+    const col = steps[idx];
+    v.querySelectorAll(".grid>div").forEach(e => e.classList.toggle("cur", +e.dataset.c === col));
+    v.querySelectorAll(".blk").forEach((e, i) => { e.classList.toggle("cur", i === idx); e.classList.toggle("done", i < idx); });
+    $("cap").textContent = `Reading column ${col + 1} (${clean($("key").value)[col]}), number ${idx + 1} in the order`;
+  }
+}
+
+function tick() { if (steps.length) { idx = (idx + 1) % steps.length; paint(); } }
+function setPlay(p) {
+  playing = p; clearInterval(timer);
+  if (p) timer = setInterval(tick, 1000);
+  $("play").textContent = p ? "Pause" : "Play";
+}
+function placeUl() {
+  const b = $(cipher === "v" ? "tV" : "tC");
+  $("ul").style.left = b.offsetLeft + "px"; $("ul").style.width = b.offsetWidth + "px";
+}
+function setCipher(c) {
+  cipher = c; idx = 0;
+  $("tV").classList.toggle("on", c === "v"); $("tC").classList.toggle("on", c === "c");
+  $("vt").textContent = c === "v" ? "The tabula recta" : "The transposition grid";
+  $("vp").textContent = c === "v"
+    ? "Find the key letter down the side and the message letter across the top. Where they meet is the cipher letter. Tap any step to jump to it."
+    : "The message is written in rows beneath the keyword. Columns are read top to bottom, in the alphabetical order of the keyword letters (the small numbers).";
+  if (["LEMON", "ZEBRAS"].includes($("key").value)) $("key").value = c === "v" ? "LEMON" : "ZEBRAS";
+  placeUl(); run();
+}
+function setMode(m) {
+  mode = m; $("mE").classList.toggle("on", m === "e"); $("mD").classList.toggle("on", m === "d"); run();
+}
+$("tV").onclick = () => setCipher("v");
+$("tC").onclick = () => setCipher("c");
+$("mE").onclick = () => setMode("e");
+$("mD").onclick = () => setMode("d");
+$("inp").oninput = run; $("key").oninput = run;
+$("play").onclick = () => setPlay(!playing);
+$("viz").addEventListener("click", e => {
+  const t = e.target.closest("[data-i]"); if (t) { idx = +t.dataset.i; paint(); }
+});
+$("swap").onclick = () => { $("inp").value = $("out").textContent; setMode(mode === "e" ? "d" : "e"); };
+$("copy").onclick = async () => {
+  const b = $("copy"), t = $("out").textContent; let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+    try { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e2) {}
+  }
+  b.textContent = ok ? "Copied ✓" : "Copy failed";
+  setTimeout(() => b.textContent = "Copy", 1500);
+};
+addEventListener("resize", placeUl);
+if (document.fonts) document.fonts.ready.then(placeUl);
+setCipher("v"); setPlay(playing);
+</script>
+</body>
+</html>
